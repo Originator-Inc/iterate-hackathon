@@ -30,13 +30,13 @@
 set -eu
 
 # BUILD VALUES
-base=${LSC_BASE_URL:-https://github.com/Originator-Inc/iterate-hackathon/releases/download/lsc-0.7.8-hackathon.2}
-version=0.7.8-hackathon.2
-sums="4b61eb25a3016cbd1f2489d760db0acfd1bd0d734ab0bc8db9e8e89f9c4d108a lsc-0.7.8-hackathon.2-app.sealed
-0a0c340fec0df7e0470bfed80c85bad5253c041ce4e1fabbe21bf934fcc38e2b lsc-0.7.8-hackathon.2-darwin-arm64.tar.gz
-d7789efe2ed5a8532ff7e7a3a9cc8fe363d9ea9bf04d8ae3d89e529a08cfb181 lsc-0.7.8-hackathon.2-darwin-x64.tar.gz
-6cb015c6fc8e84aed240e6fa0b2b98f940725cd1082da98e22a8c472fd4d2a42 lsc-0.7.8-hackathon.2-linux-x64.tar.gz
-77ad1dc0b8f3aa83da89914917a08cad48d52990dbc78e00e383cbfa300dc2f7 lsc-0.7.8-hackathon.2-linux-arm64.tar.gz
+base=${LSC_BASE_URL:-https://github.com/Originator-Inc/iterate-hackathon/releases/download/lsc-0.7.8-hackathon.3}
+version=0.7.8-hackathon.3
+sums="10d45036a0dff89f6c3bcb189e94058e5b412e9610dae698875bc83cb8771f21 lsc-0.7.8-hackathon.3-app.sealed
+5c316291b3a70c04befadf4042232b0cf1702bb654ef7aa485a4dcc63f46633c lsc-0.7.8-hackathon.3-darwin-arm64.tar.gz
+f6c095ea6df399f7efae541c47ec866c783b09561279590aca539f5ec6b44b2f lsc-0.7.8-hackathon.3-darwin-x64.tar.gz
+e8399c5a447be01c7b87cd61641f1130aadf3181c6d47a5ef3250015e5da3a63 lsc-0.7.8-hackathon.3-linux-x64.tar.gz
+f5f834feceba5e40bf53eda6ef4c52512fb4d519d411818d4fbd1580dfea7c27 lsc-0.7.8-hackathon.3-linux-arm64.tar.gz
 "
 # END BUILD VALUES
 
