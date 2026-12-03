@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arctic Express Leaderboard</title>
+<meta name="description" content="Agent work leaderboard for the NS27 Arctic Express Hackathon, Helsinki and Lapland, 3 to 6 December 2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:wght@400;500;700&family=Google+Sans+Flex:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Tokens follow the gyms.sh method page, dark only. */
+  :root {
+    color-scheme: dark;
+    --bg: #0a0a0a; --fg: #fafafa; --card: #1c1e22;
+    --soft: rgb(250 250 250 / 72%); --muted: rgb(250 250 250 / 52%); --faint: rgb(250 250 250 / 32%);
+    --primary: #70c3ff; --primary-fg: #0b0b0c;
+    --border: rgb(140 150 165 / 16%); --border-strong: rgb(140 150 165 / 26%);
+    --hover: rgb(250 250 250 / 3.5%);
+    --gold: #fbbf24; --silver: #cbd5e1; --bronze: #fb923c;
+    --sans: "Google Sans Flex", ui-sans-serif, system-ui, sans-serif;
+    --mono: "Google Sans Code", ui-monospace, monospace;
+    --radius-card: 10px; --dur-fast: 150ms;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { background: var(--bg); }
+  body {
+    margin: 0; min-height: 100vh;
+    color: var(--fg); font-family: var(--sans); font-size: 1rem; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Faint 28px grid and a blue glow from the top left, faded out toward the bottom. */
+  .atmosphere { position: relative; isolation: isolate; }
+  .atmosphere::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      linear-gradient(180deg, transparent 0, transparent 55%, var(--bg) 100%),
+      linear-gradient(to right, #ffffff05 1px, transparent 1px) 0 0 / 28px 28px,
+      linear-gradient(to bottom, #ffffff05 1px, transparent 1px) 0 0 / 28px 28px,
+      radial-gradient(ellipse 75% 60% at 14% -12%, color-mix(in srgb, var(--primary) 13%, transparent), transparent 68%),
+      radial-gradient(ellipse 40% 35% at 92% 4%, color-mix(in srgb, #1c35b1 22%, transparent), transparent 70%);
+  }
+  main { max-width: 880px; margin: 0 auto; padding: 56px 16px 72px; }
+
+  .eyebrow {
+    font-family: var(--mono); font-size: .76rem; letter-spacing: .05em;
+    text-transform: uppercase; color: var(--primary);
+  }
+  h1 {
+    margin: 10px 0 14px; font-size: clamp(2.1rem, 6vw, 3.25rem); font-weight: 700;
+    line-height: 1.08; letter-spacing: -.025em;
+  }
+  h1 .accent { color: var(--primary); }
+  .lede { max-width: 60ch; margin: 0 0 22px; color: var(--soft); font-size: 1.12rem; line-height: 1.55; }
+
+  .facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 28px; padding: 0; list-style: none; }
+  .facts li {
+    display: inline-flex; align-items: baseline; gap: 8px;
+    padding: 6px 11px; border-radius: 8px;
+    background: rgb(28 30 34 / 72%); box-shadow: inset 0 0 0 1px var(--border);
+    font-size: .85rem; color: var(--soft);
+  }
+  .facts b { font-family: var(--mono); font-weight: 400; font-size: .74rem; letter-spacing: .04em; text-transform: uppercase; color: var(--primary); }
+
+  .label {
+    margin: 0 0 10px; font-family: var(--mono); font-size: .72rem; letter-spacing: .05em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .prizes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 32px; padding: 0; list-style: none; }
+  .prize {
+    position: relative; padding: 14px 16px 15px; border-radius: 12px;
+    background: linear-gradient(rgb(250 250 250 / 4.5%), rgb(250 250 250 / 1.2%)), rgb(10 10 10 / 85%);
+    box-shadow: inset 0 0 0 1px rgb(250 250 250 / 8%), inset 0 1px 0 rgb(250 250 250 / 5%), 0 24px 48px -28px rgb(0 0 0 / 85%);
+  }
+  .prize.first {
+    background:
+      radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 60%),
+      linear-gradient(rgb(250 250 250 / 4.5%), rgb(250 250 250 / 1.2%)), rgb(10 10 10 / 80%);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 30%, transparent), 0 30px 60px -28px color-mix(in srgb, var(--primary) 35%, transparent);
+  }
+  .prize .place { font-family: var(--mono); font-size: .72rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+  .prize .amount { margin-top: 4px; font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+  .prize .what { margin-top: 2px; font-size: .8rem; color: var(--muted); }
+  .prize .medal { position: absolute; top: 12px; right: 14px; font-size: 1.15rem; }
+
+  .find { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 18px; }
+  .find input {
+    flex: 1 1 240px; max-width: 340px; min-width: 0;
+    padding: 8px 12px; border: 0; border-radius: 8px;
+    background: rgb(28 30 34 / 88%); box-shadow: inset 0 0 0 1px var(--border-strong);
+    color: var(--fg); font: inherit; font-size: .92rem;
+  }
+  .find input::placeholder { color: var(--faint); }
+  .find input:focus { outline: none; box-shadow: inset 0 0 0 1px var(--primary), 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent); }
+  .find button {
+    padding: 8px 16px; border: 0; border-radius: 8px;
+    background: var(--primary); color: var(--primary-fg);
+    font-family: var(--mono); font-size: .88rem; letter-spacing: .02em; cursor: pointer;
+    box-shadow: 0 0 18px -4px color-mix(in srgb, var(--primary) 70%, transparent);
+    transition: filter var(--dur-fast) ease;
+  }
+  .find button:hover { filter: brightness(1.08); }
+  .find button.link { padding: 8px 4px; background: none; box-shadow: none; color: var(--muted); }
+  .find button.link:hover { color: var(--fg); filter: none; }
+  .find-note { flex-basis: 100%; color: var(--muted); font-size: .84rem; }
+  .find-note b { color: var(--primary); font-weight: 600; }
+
+  .status { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; font-size: .84rem; color: var(--muted); }
+  .pill {
+    display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px; border-radius: 999px;
+    font-family: var(--mono); font-size: .72rem; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 35%, transparent);
+  }
+  .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .pill.live .dot { animation: pulse 2s ease-in-out infinite; }
+  .pill.final { color: #4ade80; background: rgb(74 222 128 / 10%); box-shadow: inset 0 0 0 1px rgb(74 222 128 / 35%); }
+  .pill.off { color: var(--muted); background: var(--hover); box-shadow: inset 0 0 0 1px var(--border); }
+  @keyframes pulse { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { .pill.live .dot { animation: none; } }
+
+  .board {
+    border-radius: 14px;
+    background: linear-gradient(rgb(250 250 250 / 3%), rgb(250 250 250 / 1%)), rgb(10 10 10 / 88%);
+    box-shadow: inset 0 0 0 1px var(--border-strong), 0 30px 60px -32px rgb(0 0 0 / 90%);
+  }
+  .scroll-frame { position: relative; }
+  .scroll-frame.more-right::after {
+    content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 56px;
+    background: linear-gradient(to right, transparent, var(--bg)); pointer-events: none;
+  }
+  /* A scroller clips the heading tooltips, so the board only scrolls sideways on narrow screens. */
+  .scroll { overflow: visible; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left; vertical-align: bottom; white-space: nowrap;
+    padding: 10px 14px; background: var(--card); border-bottom: 1px solid var(--border-strong);
+    font-family: var(--mono); font-size: .72rem; font-weight: 400; letter-spacing: .05em;
+    text-transform: uppercase; color: var(--soft);
+  }
+  thead th:first-child { border-top-left-radius: 14px; }
+  thead th:last-child { border-top-right-radius: 14px; }
+  td { padding: 11px 14px; white-space: nowrap; border-bottom: 1px solid var(--border); font-size: .92rem; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr { transition: background-color var(--dur-fast) ease; }
+  tbody tr:hover { background: var(--hover); }
+
+  .rank { width: 3.2em; text-align: center; }
+  td.rank { font-family: var(--mono); font-size: .85rem; color: var(--muted); }
+  td.rank .medal { font-size: 1.05rem; line-height: 1; }
+  .value { text-align: right; }
+  td.value { font-family: var(--mono); font-size: .86rem; font-variant-numeric: tabular-nums; color: var(--soft); }
+  td.name { font-weight: 500; white-space: normal; overflow-wrap: anywhere; min-width: 10em; }
+  th.headline { color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--card)); }
+  td.headline { color: var(--primary); font-weight: 600; background: color-mix(in srgb, var(--primary) 6%, transparent); }
+
+  tbody tr.me td { background: color-mix(in srgb, var(--primary) 13%, transparent); }
+  tbody tr.me td:first-child { box-shadow: inset 2px 0 0 var(--primary); }
+  tbody tr.me td.name { color: var(--fg); font-weight: 600; }
+  .you {
+    display: inline-block; margin-left: 8px; padding: 0 7px; border-radius: 6px;
+    background: var(--primary); color: var(--primary-fg);
+    font-family: var(--mono); font-size: .68rem; letter-spacing: .04em; text-transform: uppercase; vertical-align: 1px;
+  }
+
+  .heading { display: inline-flex; align-items: center; gap: 5px; }
+  th.value .heading { justify-content: flex-end; }
+  .info-tip { position: relative; display: inline-flex; color: var(--faint); cursor: help; outline: none; }
+  .info-tip svg { width: 13px; height: 13px; }
+  .info-tip:hover, .info-tip:focus-visible { color: var(--primary); }
+  .info-tip-bubble {
+    position: absolute; top: calc(100% + 8px); z-index: 20;
+    width: max-content; max-width: 270px; padding: 9px 12px; border-radius: var(--radius-card);
+    background: var(--card); box-shadow: inset 0 0 0 1px var(--border-strong), 0 18px 40px -12px rgb(0 0 0 / 85%);
+    color: var(--fg); font-family: var(--sans); font-size: .8rem; font-weight: 400; line-height: 1.45;
+    text-align: left; text-transform: none; letter-spacing: normal; white-space: normal;
+    visibility: hidden; opacity: 0; transition: opacity var(--dur-fast) ease-out; pointer-events: none;
+  }
+  .info-tip-start .info-tip-bubble { left: -10px; }
+  .info-tip-end .info-tip-bubble { right: -10px; }
+  .info-tip:hover .info-tip-bubble, .info-tip:focus-visible .info-tip-bubble { visibility: visible; opacity: 1; }
+
+  .pager {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    margin-top: 12px; font-family: var(--mono); font-size: .76rem; letter-spacing: .03em; color: var(--muted);
+  }
+  .pager[hidden] { display: none; }
+  .pages { display: flex; flex-wrap: wrap; gap: 4px; }
+  .pages button, .pages span {
+    min-width: 32px; padding: 5px 9px; border: 0; border-radius: 7px;
+    background: rgb(28 30 34 / 72%); box-shadow: inset 0 0 0 1px var(--border);
+    color: var(--soft); font: inherit; text-align: center; cursor: pointer;
+    transition: color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+  }
+  .pages span { background: none; box-shadow: none; cursor: default; color: var(--faint); }
+  .pages button:hover:not(:disabled) { color: var(--fg); box-shadow: inset 0 0 0 1px var(--border-strong); }
+  .pages button:disabled { opacity: .35; cursor: default; }
+  .pages button[aria-current="page"] { background: var(--primary); color: var(--primary-fg); box-shadow: 0 0 14px -4px color-mix(in srgb, var(--primary) 70%, transparent); }
+  .pages button.has-me:not([aria-current]) { box-shadow: inset 0 0 0 1px var(--primary); color: var(--primary); }
+  .find-note button.jump {
+    padding: 0; border: 0; background: none; color: var(--primary); font: inherit;
+    text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--primary) 45%, transparent); text-underline-offset: 3px; cursor: pointer;
+  }
+
+  .empty { padding: 40px 16px; text-align: center; color: var(--muted); white-space: normal; }
+
+  footer {
+    margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--border);
+    font-family: var(--mono); font-size: .72rem; letter-spacing: .04em; color: var(--faint);
+  }
+  footer a { color: var(--muted); text-decoration-color: var(--border-strong); text-underline-offset: 3px; }
+  footer a:hover { color: var(--primary); }
+
+  @media (max-width: 600px) {
+    main { padding-top: 36px; }
+    .prizes { grid-template-columns: 1fr; }
+    .prize .amount { font-size: 1.35rem; }
+    .hide-sm { display: none; }
+    .scroll { overflow-x: auto; }
+    th, td { padding-left: 10px; padding-right: 10px; }
+  }
+</style>
+</head>
+<body class="atmosphere">
+<main>
+  <div class="eyebrow">NS27 Arctic Express Hackathon</div>
+  <h1>Agent work <span class="accent">leaderboard</span></h1>
+  <p class="lede">Everyone appears under a random name. Enter your email to find your place.</p>
+
+  <ul class="facts">
+    <li><b>3 Dec</b>Ground Hack, Startup Sauna, Espoo</li>
+    <li><b>4 Dec</b>Train Hack to Rovaniemi</li>
+  </ul>
+
+  <p class="label">Prizes</p>
+  <ul class="prizes">
+    <li class="prize first"><span class="medal">🥇</span><div class="place">1st place</div><div class="amount">$1,000</div></li>
+    <li class="prize"><span class="medal">🥈</span><div class="place">2nd place</div><div class="amount">$500</div></li>
+    <li class="prize"><span class="medal">🥉</span><div class="place">3rd place</div><div class="amount">$500</div></li>
+  </ul>
+
+  <form class="find" id="find" autocomplete="on">
+    <input id="email" type="email" name="email" placeholder="you@example.com" aria-label="Your email" required>
+    <button type="submit">Find me</button>
+    <button type="button" class="link" id="forget" hidden>Forget me</button>
+    <span class="find-note" id="find-note"></span>
+  </form>
+
+  <div class="status">
+    <span class="pill off" id="state"><span class="dot"></span><span id="state-text">Loading</span></span>
+    <span id="updated"></span>
+  </div>
+
+  <div class="board">
+    <div class="scroll-frame" id="frame">
+      <div class="scroll" id="scroller">
+        <table>
+          <thead>
+            <tr>
+              <th class="rank"><span class="heading">#<span data-tip="rank" data-align="start"></span></span></th>
+              <th><span class="heading">Participant<span data-tip="name" data-align="start"></span></span></th>
+              <th class="value headline"><span class="heading">Score&nbsp;↓<span data-tip="score" data-align="end"></span></span></th>
+              <th class="value hide-sm"><span class="heading">Agent hours<span data-tip="hours" data-align="end"></span></span></th>
+              <th class="value hide-sm"><span class="heading">Frontier<span data-tip="frontier" data-align="end"></span></span></th>
+            </tr>
+          </thead>
+          <tbody id="rows"><tr><td colspan="5" class="empty">Loading the board</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <nav class="pager" id="pager" aria-label="Leaderboard pages" hidden>
+    <span id="range"></span>
+    <div class="pages" id="pages"></div>
+  </nav>
+
+  <footer>Event details on <a href="https://iterate.inc/arctic-express-hackathon">iterate.inc</a></footer>
+</main>
+<script>
+  const HINTS = {
+    rank: "Place on the board, sorted by score. Equal scores share a place.",
+    name: "A random name made from the participant's email. Emails never appear on this page.",
+    score: "Frontier divided by 100, times agent hours. Taken from your best single session with at least 3 of your prompts. Sessions that tried to change or work around the recorder do not count.",
+    hours: "Time your agents spent working on your prompts in that session. Time spent waiting for your next message does not count.",
+    frontier: "How hard or new the work in your session is for today's models, from 0 to 100.",
+  };
+  const MEDALS = ["🥇", "🥈", "🥉"];
+  const ICON = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.3"/><path d="M8 7.2v3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="5" r=".85" fill="currentColor"/></svg>';
+
+  // Each heading gets an info icon, its bubble shows on hover or keyboard focus.
+  for (const slot of document.querySelectorAll("[data-tip]")) {
+    const hint = HINTS[slot.dataset.tip];
+    slot.className = "info-tip info-tip-" + slot.dataset.align;
+    slot.tabIndex = 0;
+    slot.setAttribute("aria-label", hint);
+    slot.innerHTML = ICON;
+    const bubble = document.createElement("span");
+    bubble.className = "info-tip-bubble";
+    bubble.setAttribute("role", "tooltip");
+    bubble.textContent = hint;
+    slot.append(bubble);
+  }
+
+  const rowsEl = document.getElementById("rows");
+  const stateEl = document.getElementById("state");
+  const stateText = document.getElementById("state-text");
+  const updatedEl = document.getElementById("updated");
+  const frame = document.getElementById("frame");
+  const scroller = document.getElementById("scroller");
+
+  // Fades the right edge while columns are out of view there.
+  function measure() {
+    frame.classList.toggle("more-right", scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 2);
+  }
+  scroller.addEventListener("scroll", measure);
+  new ResizeObserver(measure).observe(scroller);
+
+  function cell(text, cls) {
+    const td = document.createElement("td");
+    if (cls) td.className = cls;
+    td.textContent = text;
+    return td;
+  }
+
+  function nameCell(row) {
+    const td = cell(row.name, "name");
+    if (row.id === myId) {
+      const tag = document.createElement("span");
+      tag.className = "you";
+      tag.textContent = "You";
+      td.append(tag);
+    }
+    return td;
+  }
+
+  function setState(text, cls) {
+    stateText.textContent = text;
+    stateEl.className = "pill " + cls;
+  }
+
+  function render(board) {
+    current = board;
+    setState(board.final ? "Final results" : "Live, updated during the event", board.final ? "final" : "live");
+    const when = board.updatedAt ? new Date(board.updatedAt) : null;
+    updatedEl.textContent = !when || isNaN(when) ? "" : "Last update " + when.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+    rowsEl.replaceChildren();
+    if (!board.rows || board.rows.length === 0) {
+      const tr = document.createElement("tr");
+      const td = cell("No scored sessions yet", "empty");
+      td.colSpan = 5;
+      tr.append(td);
+      rowsEl.append(tr);
+      measure();
+      showMine();
+      return;
+    }
+    const pageCount = Math.ceil(board.rows.length / PAGE_SIZE);
+    const myIndex = myId ? board.rows.findIndex(r => r.id === myId) : -1;
+    if (jumpToMine && myIndex >= 0) page = Math.floor(myIndex / PAGE_SIZE);
+    jumpToMine = false;
+    page = Math.min(Math.max(page, 0), pageCount - 1);
+    const start = page * PAGE_SIZE;
+    for (const row of board.rows.slice(start, start + PAGE_SIZE)) {
+      const tr = document.createElement("tr");
+      if (row.id === myId) tr.className = "me";
+      const rank = cell("", "rank");
+      if (row.rank <= 3) {
+        const medal = document.createElement("span");
+        medal.className = "medal";
+        medal.textContent = MEDALS[row.rank - 1];
+        medal.title = "#" + row.rank;
+        rank.append(medal);
+      } else {
+        rank.textContent = row.rank;
+      }
+      tr.append(
+        rank,
+        nameCell(row),
+        cell(row.score.toFixed(2), "value headline"),
+        cell(row.hours.toFixed(2), "value hide-sm"),
+        cell(row.frontier == null ? "" : row.frontier, "value hide-sm"),
+      );
+      rowsEl.append(tr);
+    }
+    renderPager(board.rows.length, pageCount, myIndex);
+    measure();
+    showMine();
+  }
+
+  // Pages of PAGE_SIZE rows. Long boards show the first, the last and the pages next to the current one.
+  function renderPager(total, pageCount, myIndex) {
+    pagerEl.hidden = pageCount <= 1;
+    if (pageCount <= 1) return;
+    const start = page * PAGE_SIZE;
+    rangeEl.textContent = (start + 1) + "–" + Math.min(start + PAGE_SIZE, total) + " of " + total;
+    const myPage = myIndex >= 0 ? Math.floor(myIndex / PAGE_SIZE) : -1;
+    const button = (label, target, opts = {}) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      if (opts.aria) b.setAttribute("aria-label", opts.aria);
+      if (target === page && opts.number) b.setAttribute("aria-current", "page");
+      if (opts.number && target === myPage) { b.classList.add("has-me"); b.title = "Your page"; }
+      b.disabled = opts.disabled || false;
+      b.addEventListener("click", () => goTo(target));
+      return b;
+    };
+    const shown = new Set([0, pageCount - 1, page - 1, page, page + 1, myPage].filter(n => n >= 0 && n < pageCount));
+    const items = [button("‹", page - 1, { aria: "Previous page", disabled: page === 0 })];
+    let last = -1;
+    for (const n of [...shown].sort((a, b) => a - b)) {
+      if (n - last > 1) { const gap = document.createElement("span"); gap.textContent = "…"; items.push(gap); }
+      items.push(button(String(n + 1), n, { number: true }));
+      last = n;
+    }
+    items.push(button("›", page + 1, { aria: "Next page", disabled: page === pageCount - 1 }));
+    pagesEl.replaceChildren(...items);
+  }
+
+  function goTo(target) {
+    page = target;
+    render(current);
+    document.querySelector(".board").scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
+  // Finding your row. The page turns the typed email into the same lookup id the board file holds,
+  // PBKDF2-SHA256 with the board's salt, and keeps only that id in this browser.
+  const STORE = "iterate-board-me";
+  const PAGE_SIZE = 25;
+  const pagerEl = document.getElementById("pager");
+  const rangeEl = document.getElementById("range");
+  const pagesEl = document.getElementById("pages");
+  let page = 0;
+  // A stored lookup id opens the board on that participant's page once, at first load.
+  let jumpToMine = true;
+  const findForm = document.getElementById("find");
+  const emailInput = document.getElementById("email");
+  const forgetBtn = document.getElementById("forget");
+  const noteEl = document.getElementById("find-note");
+  const DEFAULT_NOTE = noteEl.textContent;
+  let current = null;
+  let myId = null;
+  try { myId = localStorage.getItem(STORE); } catch (e) {}
+
+  async function lookupId(email, lookup) {
+    const enc = new TextEncoder();
+    const key = await crypto.subtle.importKey("raw", enc.encode(email.trim().toLowerCase()), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits(
+      { name: "PBKDF2", hash: "SHA-256", salt: enc.encode(lookup.salt), iterations: lookup.iterations }, key, 256);
+    return Array.from(new Uint8Array(bits).slice(0, 12), b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function showMine(scroll) {
+    forgetBtn.hidden = !myId;
+    if (!myId || !current) { noteEl.textContent = DEFAULT_NOTE; return; }
+    const rows = current.rows || [];
+    const mine = rows.find(r => r.id === myId);
+    noteEl.replaceChildren();
+    if (!mine) {
+      noteEl.textContent = "No scored session for this email yet. A session shows up here once it has at least 3 of your prompts and has been scored.";
+      return;
+    }
+    const b = document.createElement("b");
+    b.textContent = mine.name;
+    noteEl.append("You are ", b, ", place " + mine.rank + " of " + rows.length);
+    const myPage = Math.floor(rows.indexOf(mine) / PAGE_SIZE);
+    if (rows.length > PAGE_SIZE) {
+      const jump = document.createElement("button");
+      jump.type = "button";
+      jump.className = "jump";
+      jump.textContent = "page " + (myPage + 1);
+      jump.addEventListener("click", () => { jumpToMine = true; render(current); showMine(true); });
+      noteEl.append(", on ", jump);
+    }
+    noteEl.append(".");
+    if (scroll) rowsEl.querySelector("tr.me")?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+
+  findForm.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!current || !current.lookup) { noteEl.textContent = "The board is not published yet. Try again once the event has started."; return; }
+    try {
+      myId = await lookupId(emailInput.value, current.lookup);
+    } catch (e) {
+      noteEl.textContent = "This browser cannot look up your place.";
+      return;
+    }
+    try { localStorage.setItem(STORE, myId); } catch (e) {}
+    emailInput.value = "";
+    jumpToMine = true;
+    render(current);
+    showMine(true);
+  });
+
+  forgetBtn.addEventListener("click", () => {
+    myId = null;
+    try { localStorage.removeItem(STORE); } catch (e) {}
+    if (current) render(current); else showMine();
+  });
+
+  async function load() {
+    try {
+      const res = await fetch("board.json?t=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) throw new Error(res.status);
+      render(await res.json());
+    } catch (err) {
+      setState("Board not published yet", "off");
+      if (!rowsEl.querySelector("td.name")) {
+        rowsEl.innerHTML = '<tr><td colspan="5" class="empty">Check back once the event has started</td></tr>';
+      }
+    }
+  }
+
+  load();
+  setInterval(load, 60000);
+</script>
+</body>
+</html>

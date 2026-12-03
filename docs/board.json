@@ -1,0 +1,10 @@
+{
+  "event": "NS27 Arctic Express Hackathon",
+  "updatedAt": null,
+  "final": false,
+  "lookup": {
+    "salt": "iterate-helsinki-2026-leaderboard",
+    "iterations": 100000
+  },
+  "rows": []
+}
