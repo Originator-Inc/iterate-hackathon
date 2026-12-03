@@ -17,11 +17,6 @@
 #   8. After the consent record on macOS, load the lsc daemon as launchd agent when an upload target is set.
 #      Daemon retries failed uploads and packs sessions whose watcher died, for example after a reboot.
 # The hackathon build leaves Claude Code model and effort settings alone.
-# Import mode, curl -fsSL <base url>/install.sh | sh -s -- import
-#   For participants who did not run lsc during the hackathon. Steps 1 to 3, 5 and 6 run as usual. Then lsc import
-#   lists the Claude Code and Codex sessions with prompts during the hackathon that lsc did not record, asks, and
-#   uploads them. They get scored with a penalty. A machine without an earlier lsc install gets no plugin,
-#   Codex hooks or daemon, so nothing new gets recorded. A machine with one gets the normal upgrade as well.
 # Optional env values
 #   LSC_HOME         data folder, default ~/.local-session-capsule.
 #   LSC_PARTICIPANT  participant email, skips the email prompt.
@@ -33,25 +28,17 @@
 #   LSC_SKIP_KEY=1     store no upload key, skips step 6. Capsules then stay on this machine.
 #   LSC_SKIP_CODEX=1   leave the Codex hooks file alone, skips step 7.
 #   LSC_SKIP_DAEMON=1  load no launchd agent, skips step 8.
-#   LSC_IMPORT_YES=yes  import mode uploads the listed sessions without a question, for machines without a terminal.
 # curl download sets no macOS quarantine flag, so Gatekeeper lets the bundled binaries run.
 set -eu
 
-mode=install
-case "${1:-}" in
-  "") ;;
-  import) mode=import ;;
-  *) printf 'lsc install failed, unknown mode %s, run with import or nothing\n' "$1" >&2; exit 1 ;;
-esac
-
 # BUILD VALUES
-base=${LSC_BASE_URL:-https://github.com/Originator-Inc/iterate-hackathon/releases/download/lsc-0.7.8-hackathon.6}
-version=0.7.8-hackathon.6
-sums="e871ec298f3c10cd55744c1ee43afb75e542505fd384d2847c09eea184610dcc lsc-0.7.8-hackathon.6-app.sealed
-67f6fcf3077b96875d8d03b7a7e9c2dc02bd3a5b5c20a4841f6d4b3fb0adfae5 lsc-0.7.8-hackathon.6-darwin-arm64.tar.gz
-d8f620eb50a561e4c7d7d8016be0fb048da013c7d8ddff6e1b2bdc65040b3f95 lsc-0.7.8-hackathon.6-darwin-x64.tar.gz
-f23205a8b14d2df49816b3728a5f2cf25bf76f8b3fea8f64311c0eb5ee9e5d72 lsc-0.7.8-hackathon.6-linux-x64.tar.gz
-2cd32f56221331e36ef923c73a2a21b24ba2850ccd45bd5ef656677ab61b16d7 lsc-0.7.8-hackathon.6-linux-arm64.tar.gz
+base=${LSC_BASE_URL:-https://github.com/Originator-Inc/iterate-hackathon/releases/download/lsc-0.7.8-hackathon.7}
+version=0.7.8-hackathon.7
+sums="01bef7269d95126b65d436359babbad9b3c30e7ec7b9ec6eb72be6adb4fb1804 lsc-0.7.8-hackathon.7-app.sealed
+97c01d21e63b035c2ed423f1a1b973d7c3b59925b6a74ea84aa9c990ac50f463 lsc-0.7.8-hackathon.7-darwin-arm64.tar.gz
+b969576798ef5772eb3943784f0d61d9ba5e86d86485d65ef741c6d7d713872c lsc-0.7.8-hackathon.7-darwin-x64.tar.gz
+8927d5f408d8950efd0a9b51d753bc5457172ae572f472aec8c4d9205be9cc1f lsc-0.7.8-hackathon.7-linux-x64.tar.gz
+a56c79252d3eb1d64ea88de3123fe13290c5bb058d9ee2b6cc4315f0ae8b1a22 lsc-0.7.8-hackathon.7-linux-arm64.tar.gz
 "
 # END BUILD VALUES
 
@@ -76,9 +63,6 @@ for tool in curl tar; do
 done
 
 home=${LSC_HOME:-$HOME/.local-session-capsule}
-# Import mode keeps live capture off on a machine that never ran lsc.
-capture=1
-[ "$mode" = import ] && [ ! -f "$home/config.json" ] && capture=
 # Fixed folder, because Claude Code keeps the plugin source path and refuses a changed one.
 app=$home/app
 archive=lsc-$version-$platform.tar.gz
@@ -197,8 +181,6 @@ render_terms() {
     { wrap(marks($0), "", "") }
   ' "$app/TERMS.md"
 }
-accept_what="start capture"
-[ "$mode" = import ] && accept_what="upload your sessions"
 if [ "${LSC_ACCEPT_TERMS:-}" != yes ]; then
   [ -n "$tty" ] || quit "no terminal to show the terms, set LSC_ACCEPT_TERMS=yes after reading $base/TERMS.md"
   cols=$(stty size <"$tty" 2>/dev/null | awk '{print $2}')
@@ -214,7 +196,7 @@ if [ "${LSC_ACCEPT_TERMS:-}" != yes ]; then
   if "$app/bin/lsc" page terms --out "$app/TERMS.html" --open; then
     printf 'lsc install, opening the terms in your browser. Read them, then press Enter to continue '
     read -r _ <"$tty" || true
-    printf 'lsc install, type yes to accept the terms and %s: ' "$accept_what"
+    printf 'lsc install, type yes to accept the terms and start capture: '
     read -r answer <"$tty" || answer=
   else
     say "lsc records your agent sessions for the Iterate hackathon. In short"
@@ -222,7 +204,7 @@ if [ "${LSC_ACCEPT_TERMS:-}" != yes ]; then
     if [ "$bold" = 1 ]; then "$app/bin/lsc" page summary --width "$width" --bold; else "$app/bin/lsc" page summary --width "$width"; fi
     say "the full terms, 12 items, are at $base/TERMS.md"
     while :; do
-      printf 'lsc install, type yes to accept the full terms and %s, or r to read them here: ' "$accept_what"
+      printf 'lsc install, type yes to accept the full terms and start capture, or r to read them here: '
       read -r answer <"$tty" || answer=
       [ "$answer" = r ] || break
       if command -v less >/dev/null 2>&1; then
@@ -337,9 +319,7 @@ if [ -z "$claude_bin" ] && [ "${platform%%-*}" = darwin ]; then
   [ -n "$claude_bin" ] && [ -x "$claude_bin" ] || claude_bin=
 fi
 claude() { "$claude_bin" "$@"; }
-if [ -z "$capture" ]; then
-  say "import only, no Claude Code plugin, nothing new gets recorded"
-elif [ -n "$claude_bin" ]; then
+if [ -n "$claude_bin" ]; then
   # Install is a no-op when the plugin is there already. Then update copies a newer version into Claude Code's plugin cache.
   # claude plugin redraws progress lines in place, which garbles the installer output. Its output goes to a log, shown only on failure.
   plugin_log=$home/plugin-install.log
@@ -387,10 +367,7 @@ if [ -f "$home/config.json" ]; then
         say "that event code does not open the key"
       fi
     done
-    if [ -z "$opened" ] && [ "$mode" = import ]; then
-      rm -rf "$keydir"
-      die "no working event code, nothing uploaded. Ask the organisers for it and run the command again"
-    elif [ -z "$opened" ]; then
+    if [ -z "$opened" ]; then
       say "no working event code. Sessions get captured on this machine only. Run the installer again with the code"
     elif "$app/bin/lsc" key add --cert "$keydir/cert.pem" --private-key "$keydir/key.pem" --profile "$keydir/profile" >/dev/null &&
       "$app/bin/lsc" key check; then
@@ -404,9 +381,7 @@ if [ -f "$home/config.json" ]; then
   fi
 
   # A rerun replaces the lsc entries in the Codex hooks file and keeps every other hook.
-  if [ -z "$capture" ]; then
-    :
-  elif [ "${LSC_SKIP_CODEX:-}" = 1 ]; then
+  if [ "${LSC_SKIP_CODEX:-}" = 1 ]; then
     say "Codex hooks skipped, LSC_SKIP_CODEX=1"
   elif command -v codex >/dev/null 2>&1; then
     # install-codex prints how to trust the hooks. The next steps carry that, so its output goes to a log.
@@ -420,7 +395,7 @@ if [ -f "$home/config.json" ]; then
 
   # Every SessionStart runs one daemon pass, enough while capsules stay on this machine.
   # With an upload target the launchd agent sends leftover capsules without waiting for the next session.
-  if [ -n "$capture" ] && [ "$(uname -s)" = Darwin ] &&
+  if [ "$(uname -s)" = Darwin ] &&
     "$app/runtime/node" -e 'process.exit(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).upload ? 0 : 1)' "$home/config.json"; then
     if [ "${LSC_SKIP_DAEMON:-}" = 1 ]; then
       say "daemon skipped, LSC_SKIP_DAEMON=1. Start it later with $lsc install-daemon --load"
@@ -428,27 +403,6 @@ if [ -f "$home/config.json" ]; then
       "$app/bin/lsc" install-daemon --load || say "daemon not started. Run $lsc install-daemon --load"
     fi
   fi
-fi
-
-# Import mode ends here. lsc import lists the sessions and asks before it uploads.
-if [ "$mode" = import ]; then
-  [ -f "$home/config.json" ] || die "consent record missing, nothing uploaded"
-  echo
-  if [ -n "$tty" ]; then
-    "$app/bin/lsc" import <"$tty" || die "some sessions did not upload. Run the same command again, it retries them"
-  elif [ "${LSC_IMPORT_YES:-}" = yes ]; then
-    "$app/bin/lsc" import --yes </dev/null || die "some sessions did not upload. Run the same command again, it retries them"
-  else
-    "$app/bin/lsc" import </dev/null || true
-    die "no terminal to ask, set LSC_IMPORT_YES=yes to upload the sessions listed above"
-  fi
-  echo
-  if [ -n "$capture" ]; then
-    say "done. lsc keeps recording new sessions as before"
-  else
-    say "done. Run $lsc uninstall to remove lsc from this machine, your uploaded sessions stay with Originator"
-  fi
-  exit 0
 fi
 
 echo
