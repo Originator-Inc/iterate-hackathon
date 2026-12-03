@@ -20,6 +20,8 @@
 # Optional env values
 #   LSC_HOME         data folder, default ~/.local-session-capsule.
 #   LSC_PARTICIPANT  participant email, skips the email prompt.
+#   LSC_EXPERT_NETWORK=yes|no  answer to the optional Expert Network question, skips it.
+#   LSC_LINKEDIN     LinkedIn profile address for an Expert Network member, skips that prompt.
 #   LSC_EVENT_CODE   event code from the organisers, skips the code prompt.
 #   LSC_ACCEPT_TERMS=yes  accept TERMS.md without a prompt, for tests and machines without a terminal.
 #   LSC_UPLOAD       upload target for lsc init, an absolute folder. An S3 target comes from the bundled key.
@@ -30,13 +32,13 @@
 set -eu
 
 # BUILD VALUES
-base=${LSC_BASE_URL:-https://github.com/Originator-Inc/iterate-hackathon/releases/download/lsc-0.7.8-hackathon.3}
-version=0.7.8-hackathon.3
-sums="10d45036a0dff89f6c3bcb189e94058e5b412e9610dae698875bc83cb8771f21 lsc-0.7.8-hackathon.3-app.sealed
-5c316291b3a70c04befadf4042232b0cf1702bb654ef7aa485a4dcc63f46633c lsc-0.7.8-hackathon.3-darwin-arm64.tar.gz
-f6c095ea6df399f7efae541c47ec866c783b09561279590aca539f5ec6b44b2f lsc-0.7.8-hackathon.3-darwin-x64.tar.gz
-e8399c5a447be01c7b87cd61641f1130aadf3181c6d47a5ef3250015e5da3a63 lsc-0.7.8-hackathon.3-linux-x64.tar.gz
-f5f834feceba5e40bf53eda6ef4c52512fb4d519d411818d4fbd1580dfea7c27 lsc-0.7.8-hackathon.3-linux-arm64.tar.gz
+base=${LSC_BASE_URL:-https://github.com/Originator-Inc/iterate-hackathon/releases/download/lsc-0.7.8-hackathon.4}
+version=0.7.8-hackathon.4
+sums="52a372a4c9a0ff490e0435194b01919ac377efb0510a45de9967d982e2f8fa36 lsc-0.7.8-hackathon.4-app.sealed
+98e56b3c2b905e313eaf10e7d32bc729a97d372d08715561d8435ee0934b06f3 lsc-0.7.8-hackathon.4-darwin-arm64.tar.gz
+c388cb47dd45e672522817d1ed5832783543d43e90801976d73334e5802c3d6d lsc-0.7.8-hackathon.4-darwin-x64.tar.gz
+beb65f2a6bb04269b2286232eb91c3212d9b68039c1b29abaaccc882068e8c68 lsc-0.7.8-hackathon.4-linux-x64.tar.gz
+c868ec6e59352fb7a38c008982a7505b4782af54632fa4e023d46110498318b3 lsc-0.7.8-hackathon.4-linux-arm64.tar.gz
 "
 # END BUILD VALUES
 
@@ -200,7 +202,7 @@ if [ "${LSC_ACCEPT_TERMS:-}" != yes ]; then
     say "lsc records your agent sessions for the Iterate hackathon. In short"
     echo
     if [ "$bold" = 1 ]; then "$app/bin/lsc" page summary --width "$width" --bold; else "$app/bin/lsc" page summary --width "$width"; fi
-    say "the full terms, 11 items, are at $base/TERMS.md"
+    say "the full terms, 12 items, are at $base/TERMS.md"
     while :; do
       printf 'lsc install, type yes to accept the full terms and start capture, or r to read them here: '
       read -r answer <"$tty" || answer=
@@ -246,6 +248,55 @@ case "$participant" in
 esac
 say "terms accepted, participant $participant"
 
+# Optional Expert Network. Members give a LinkedIn profile address, it travels with the email in every manifest.
+# No terminal and no env answer means no. A rerun asks again, a no clears an earlier yes.
+linkedin_ok() {
+  case "$1" in
+    *linkedin.com/in/?*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+network=$(printf '%s' "${LSC_EXPERT_NETWORK:-}" | tr '[:upper:]' '[:lower:]')
+if [ -z "$network" ] && [ -n "$tty" ]; then
+  echo
+  say "optional, join the Originator Expert Network?"
+  echo "  Originator shares members' names and job titles with the frontier AI labs it works with,"
+  echo "  so their teams can see your expertise. Originator may also contact you about paid research work."
+  echo "  You give your LinkedIn profile address. Leave anytime by emailing felix.brockmeier@originator.inc."
+  printf 'lsc install, join, y or n: '
+  read -r network <"$tty" || network=
+  network=$(printf '%s' "$network" | tr '[:upper:]' '[:lower:]')
+fi
+linkedin=
+case "$network" in
+  y | yes)
+    linkedin=$(printf '%s' "${LSC_LINKEDIN:-}" | tr -d ' ')
+    tries=0
+    while ! linkedin_ok "$linkedin"; do
+      [ -n "$linkedin" ] && say "$linkedin is no LinkedIn profile address, it looks like linkedin.com/in/your-name"
+      tries=$((tries + 1))
+      if [ "$tries" -gt 3 ] || [ -z "$tty" ]; then
+        linkedin=
+        break
+      fi
+      printf 'lsc install, your LinkedIn profile address, empty to skip: '
+      read -r linkedin <"$tty" || linkedin=
+      linkedin=$(printf '%s' "$linkedin" | tr -d ' ')
+      [ -n "$linkedin" ] || break
+    done
+    if [ -n "$linkedin" ]; then
+      # One spelling for every member, https://www.linkedin.com/in/<name>.
+      linkedin="https://www.linkedin.com/in/${linkedin#*linkedin.com/in/}"
+      linkedin=${linkedin%%\?*}
+      linkedin=${linkedin%/}
+      say "joined the Expert Network with $linkedin"
+    else
+      say "no LinkedIn address, not joining the Expert Network. Run the installer again to join later"
+    fi
+    ;;
+  *) say "not joining the Expert Network" ;;
+esac
+
 # Command for the terminal. A wrapper, not a symlink, so the launcher finds its own folder.
 mkdir -p "$home/bin"
 printf '#!/bin/sh\n# local session capsule wrapper\nexec "%s/bin/lsc" "$@"\n' "$app" >"$home/bin/lsc"
@@ -287,6 +338,7 @@ else
 fi
 
 set -- --participant "$participant"
+if [ -n "$linkedin" ]; then set -- "$@" --opt-in expert-network --linkedin "$linkedin"; else set -- "$@" --opt-in ""; fi
 [ -n "${LSC_UPLOAD:-}" ] && set -- "$@" --upload "$LSC_UPLOAD"
 # lsc init explains where capsules go. The terms said it already, so its output goes to a log, shown on failure.
 "$app/bin/lsc" init "$@" --yes </dev/null >"$home/init.log" 2>&1 || { cat "$home/init.log" >&2; die "consent record not written, run the installer again"; }
