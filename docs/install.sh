@@ -32,13 +32,13 @@
 set -eu
 
 # BUILD VALUES
-base=${LSC_BASE_URL:-https://github.com/Originator-Inc/iterate-hackathon/releases/download/lsc-0.7.8-hackathon.4}
-version=0.7.8-hackathon.4
-sums="52a372a4c9a0ff490e0435194b01919ac377efb0510a45de9967d982e2f8fa36 lsc-0.7.8-hackathon.4-app.sealed
-98e56b3c2b905e313eaf10e7d32bc729a97d372d08715561d8435ee0934b06f3 lsc-0.7.8-hackathon.4-darwin-arm64.tar.gz
-c388cb47dd45e672522817d1ed5832783543d43e90801976d73334e5802c3d6d lsc-0.7.8-hackathon.4-darwin-x64.tar.gz
-beb65f2a6bb04269b2286232eb91c3212d9b68039c1b29abaaccc882068e8c68 lsc-0.7.8-hackathon.4-linux-x64.tar.gz
-c868ec6e59352fb7a38c008982a7505b4782af54632fa4e023d46110498318b3 lsc-0.7.8-hackathon.4-linux-arm64.tar.gz
+base=${LSC_BASE_URL:-https://github.com/Originator-Inc/iterate-hackathon/releases/download/lsc-0.7.8-hackathon.5}
+version=0.7.8-hackathon.5
+sums="cee9459df4235972c6bf34eaee459d927b0696baae4f2b2812a55015695916ea lsc-0.7.8-hackathon.5-app.sealed
+615fb15f37915e8f9777357aa1468ea91bf1aeda200f806ade565bc1dad15efc lsc-0.7.8-hackathon.5-darwin-arm64.tar.gz
+eeaa31ecb19d436a0e28b94ac79e99c79718beacfcd25f601ff43be0fa56d0e1 lsc-0.7.8-hackathon.5-darwin-x64.tar.gz
+fe7e001a0f369d081c30c0973a1eb71e89c4ed2d270a93f729dff5265753c685 lsc-0.7.8-hackathon.5-linux-x64.tar.gz
+2040d61b8f56ae446e5ea968fe4c32dac8342bca41a3cb6de65a809b09724da9 lsc-0.7.8-hackathon.5-linux-arm64.tar.gz
 "
 # END BUILD VALUES
 
@@ -249,6 +249,7 @@ esac
 say "terms accepted, participant $participant"
 
 # Optional Expert Network. Members give a LinkedIn profile address, it travels with the email in every manifest.
+# The question needs a y or n. Only a no skips the LinkedIn address, a yes asks until a profile address comes.
 # No terminal and no env answer means no. A rerun asks again, a no clears an earlier yes.
 linkedin_ok() {
   case "$1" in
@@ -262,39 +263,37 @@ if [ -z "$network" ] && [ -n "$tty" ]; then
   say "optional, join the Originator Expert Network?"
   echo "  Originator shares members' names and job titles with the frontier AI labs it works with,"
   echo "  so their teams can see your expertise. Originator may also contact you about paid research work."
-  echo "  You give your LinkedIn profile address. Leave anytime by emailing felix.brockmeier@originator.inc."
-  printf 'lsc install, join, y or n: '
-  read -r network <"$tty" || network=
-  network=$(printf '%s' "$network" | tr '[:upper:]' '[:lower:]')
+  echo "  Members give their LinkedIn profile address. Leave anytime by emailing felix.brockmeier@originator.inc."
+  while :; do
+    printf 'lsc install, join, y or n: '
+    read -r network <"$tty" || quit "no answer to the Expert Network question"
+    network=$(printf '%s' "$network" | tr '[:upper:]' '[:lower:]' | tr -d ' ')
+    case "$network" in
+      y | yes | n | no) break ;;
+      *) say "answer y to join or n to skip" ;;
+    esac
+  done
 fi
+[ -n "$network" ] || network=no
 linkedin=
 case "$network" in
   y | yes)
     linkedin=$(printf '%s' "${LSC_LINKEDIN:-}" | tr -d ' ')
-    tries=0
     while ! linkedin_ok "$linkedin"; do
+      [ -n "$tty" ] || quit "joining the Expert Network needs LSC_LINKEDIN with a LinkedIn profile address, such as linkedin.com/in/your-name"
       [ -n "$linkedin" ] && say "$linkedin is no LinkedIn profile address, it looks like linkedin.com/in/your-name"
-      tries=$((tries + 1))
-      if [ "$tries" -gt 3 ] || [ -z "$tty" ]; then
-        linkedin=
-        break
-      fi
-      printf 'lsc install, your LinkedIn profile address, empty to skip: '
-      read -r linkedin <"$tty" || linkedin=
+      printf 'lsc install, your LinkedIn profile address: '
+      read -r linkedin <"$tty" || quit "no LinkedIn profile address"
       linkedin=$(printf '%s' "$linkedin" | tr -d ' ')
-      [ -n "$linkedin" ] || break
     done
-    if [ -n "$linkedin" ]; then
-      # One spelling for every member, https://www.linkedin.com/in/<name>.
-      linkedin="https://www.linkedin.com/in/${linkedin#*linkedin.com/in/}"
-      linkedin=${linkedin%%\?*}
-      linkedin=${linkedin%/}
-      say "joined the Expert Network with $linkedin"
-    else
-      say "no LinkedIn address, not joining the Expert Network. Run the installer again to join later"
-    fi
+    # One spelling for every member, https://www.linkedin.com/in/<name>.
+    linkedin="https://www.linkedin.com/in/${linkedin#*linkedin.com/in/}"
+    linkedin=${linkedin%%\?*}
+    linkedin=${linkedin%/}
+    say "joined the Expert Network with $linkedin"
     ;;
-  *) say "not joining the Expert Network" ;;
+  n | no) say "not joining the Expert Network" ;;
+  *) quit "LSC_EXPERT_NETWORK is $network, set yes or no" ;;
 esac
 
 # Command for the terminal. A wrapper, not a symlink, so the launcher finds its own folder.
