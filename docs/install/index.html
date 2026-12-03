@@ -123,16 +123,16 @@
   </div>
 
   <h2>Did not run lsc during the hackathon?</h2>
-  <p class="lede">You can still upload your Claude Code and Codex sessions from this machine. The command below asks for the same event code, terms and email as the install. It then lists every session with a prompt during the hackathon that lsc did not record, and uploads them only after you say yes.</p>
-  <p class="label">Upload sessions</p>
-  <div class="command">
-    <code><span class="prompt">$ </span>curl -fsSL https://originator-inc.github.io/iterate-hackathon/install.sh | sh -s -- import</code>
-    <button class="copy" type="button">Copy</button>
-  </div>
+  <p class="lede">You can still upload your Claude Code sessions. Export each one with <code class="inline">/export</code> and upload the files on the upload form, with the email you registered for the hackathon with.</p>
+  <ol class="steps">
+    <li><strong>Open the session</strong> in Claude Code in the terminal. To reopen an earlier one, run <code class="inline">claude --resume</code> and pick it.</li>
+    <li><strong>Type <code class="inline">/export</code></strong> and press Enter, then choose to save it to a file. Claude Code writes a .txt file and shows its path.</li>
+    <li><strong>Upload the files</strong> on the <a href="https://docs.google.com/forms/d/e/1FAIpQLSepplbXiv2R2oGLhcvWRsEsrO783dbhGllXE1jJxoClIFOQsQ/viewform">upload form</a>, one file per session, up to 10. The form asks you to sign in with a Google account.</li>
+  </ol>
   <div class="callout warn">
     <h3>Uploaded sessions get a small penalty</h3>
-    <p>A recorded session carries snapshots of your project at every turn. An uploaded one carries only the conversation, so the judges see less of your work. The score of an uploaded session is multiplied by 0.9.</p>
-    <p>Sessions lsc already recorded are skipped and keep their full score. Uploads close when the event ends, on Mon 7 Dec at 23:59 UTC.</p>
+    <p>A recorded session carries the full transcript and snapshots of your project at every turn. An export carries only the conversation, so the judges see less of your work. The score of an uploaded session is multiplied by 0.9.</p>
+    <p>Uploads close when the event ends, on Mon 7 Dec at 23:59 UTC.</p>
   </div>
 
   <h2>More</h2>
