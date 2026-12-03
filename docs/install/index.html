@@ -96,8 +96,8 @@
 
   <p class="label">Install</p>
   <div class="command">
-    <code id="cmd"><span class="prompt">$ </span>curl -fsSL https://originator-inc.github.io/iterate-hackathon/install.sh | sh</code>
-    <button class="copy" id="copy" type="button">Copy</button>
+    <code><span class="prompt">$ </span>curl -fsSL https://originator-inc.github.io/iterate-hackathon/install.sh | sh</code>
+    <button class="copy" type="button">Copy</button>
   </div>
 
   <h2>What the installer asks</h2>
@@ -122,6 +122,19 @@
     <p>Codex CLI, start <code class="inline">codex</code> and run <code class="inline">/hooks</code>, then trust the lsc hooks. Codex app, select Review hooks in the composer, or open Settings, then Hooks.</p>
   </div>
 
+  <h2>Did not run lsc during the hackathon?</h2>
+  <p class="lede">You can still upload your Claude Code and Codex sessions from this machine. The command below asks for the same event code, terms and email as the install. It then lists every session with a prompt during the hackathon that lsc did not record, and uploads them only after you say yes.</p>
+  <p class="label">Upload sessions</p>
+  <div class="command">
+    <code><span class="prompt">$ </span>curl -fsSL https://originator-inc.github.io/iterate-hackathon/install.sh | sh -s -- import</code>
+    <button class="copy" type="button">Copy</button>
+  </div>
+  <div class="callout warn">
+    <h3>Uploaded sessions get a small penalty</h3>
+    <p>A recorded session carries snapshots of your project at every turn. An uploaded one carries only the conversation, so the judges see less of your work. The score of an uploaded session is multiplied by 0.9.</p>
+    <p>Sessions lsc already recorded are skipped and keep their full score. Uploads close when the event ends, on Mon 7 Dec at 23:59 UTC.</p>
+  </div>
+
   <h2>More</h2>
   <div class="cards">
     <a class="card" href="../"><h3>Leaderboard</h3><p>Every participant appears under a random name. Enter your email there to find your place.</p></a>
@@ -132,17 +145,18 @@
   <footer>lsc by Originator. Event details on <a href="https://iterate.inc/arctic-express-hackathon">iterate.inc</a></footer>
 </main>
 <script>
-  const button = document.getElementById("copy")
-  button.addEventListener("click", async () => {
-    const text = document.getElementById("cmd").textContent.replace(/^\$ /, "")
-    try {
-      await navigator.clipboard.writeText(text)
-      button.textContent = "Copied"
-    } catch {
-      button.textContent = "Select and copy"
-    }
-    setTimeout(() => { button.textContent = "Copy" }, 1800)
-  })
+  for (const button of document.querySelectorAll(".copy")) {
+    button.addEventListener("click", async () => {
+      const text = button.previousElementSibling.textContent.replace(/^\$ /, "")
+      try {
+        await navigator.clipboard.writeText(text)
+        button.textContent = "Copied"
+      } catch {
+        button.textContent = "Select and copy"
+      }
+      setTimeout(() => { button.textContent = "Copy" }, 1800)
+    })
+  }
 </script>
 </body>
 </html>
